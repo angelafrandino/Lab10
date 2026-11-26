@@ -17,3 +17,28 @@ class Controller:
         * Lista di Collegamenti che superano l'importo indicato come soglia
         """
         # TODO
+        try:
+            soglia = float(self._view.importo_medio_minimo.value)
+            if soglia < 0 or soglia is None:
+                self._view.show_alert("Inserire un importo maggiore o uguale a zero.")
+                return
+        except (ValueError, TypeError):
+            self._view.show_alert("Inserire un valore numerico valido.")
+            return
+
+        self._model.costruisci_grafo(soglia)
+
+        self._view.lista_visualizzazione.controls.clear()
+        self._view.lista_visualizzazione.controls.append(
+            ft.Text(f"Numero di filiali: {self._model.get_num_nodes()}")
+        )
+        self._view.lista_visualizzazione.controls.append(
+            ft.Text(f"Numero di collegamenti: {self._model.get_num_edges()}")
+        )
+
+        for i, (u, v, data) in enumerate(self._model.get_all_edges(), start=1):
+            self._view.lista_visualizzazione.controls.append(
+                ft.Text(f"{i}) [{u} -> {v}] -- Importo medio per bonifico: € {data['weight']:.2f}")
+            )
+
+        self._view.update()
